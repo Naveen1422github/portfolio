@@ -1,0 +1,6 @@
+---
+import { statusLabel, type Status } from '../lib/projects';
+interface Props { status: Status }
+const { status } = Astro.props;
+---
+<span class:list={['badge', { 'badge--muted': status !== 'live' }]}>{statusLabel[status]}</span>

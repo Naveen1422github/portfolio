@@ -1,0 +1,56 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import type { ImageMetadata } from 'astro';
+import Seo from '../components/Seo.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { site } from '../config/site';
+
+interface Props { title?: string; description?: string; image?: ImageMetadata }
+const { title = `${site.name} — Full-stack engineer`, description = site.description, image } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Runs before paint so dark-mode visitors never see a white flash.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <Seo title={title} description={description} image={image} />
+  </head>
+  <body>
+    <a class="visually-hidden" href="#main">Skip to content</a>
+    <header class="container nav">
+      <a class="logo" href="/" aria-label="Home">{site.initials}</a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#contact">Contact</a>
+        <ThemeToggle />
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="container footer muted">
+      Built with Astro · Hosted on Cloudflare
+      {site.links.github && <> · <a href={site.links.github}>GitHub</a></>}
+    </footer>
+  </body>
+</html>
+
+<style>
+  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; padding-bottom: 16px; }
+  .logo { font-weight: 800; color: var(--text); text-decoration: none; }
+  nav { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+  nav a:hover { color: var(--text); }
+  .footer { text-align: center; font-size: 0.85rem; padding-top: 32px; padding-bottom: 32px; border-top: 1px solid var(--border); }
+</style>

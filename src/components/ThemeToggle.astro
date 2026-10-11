@@ -1,0 +1,21 @@
+<button id="theme-toggle" class="toggle" type="button" aria-label="Toggle dark mode">
+  <span class="icon-dark" aria-hidden="true">🌙</span>
+  <span class="icon-light" aria-hidden="true">☀️</span>
+</button>
+
+<style>
+  .toggle { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 1rem; line-height: 1; }
+  .icon-light { display: none; }
+  :global([data-theme='dark']) .icon-light { display: inline; }
+  :global([data-theme='dark']) .icon-dark { display: none; }
+</style>
+
+<script>
+  const btn = document.getElementById('theme-toggle');
+  btn?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* private mode: theme just won't persist */ }
+  });
+</script>

@@ -1,0 +1,86 @@
+---
+import { site } from '../config/site';
+const reasons = ['Job opportunity', 'Freelance project', 'Discuss an idea', 'Other'];
+const hasForm = site.web3formsKey.length > 0;
+const contacts = [
+  { label: '✉ Email', href: site.email ? `mailto:${site.email}` : '' },
+  { label: 'LinkedIn', href: site.links.linkedin },
+  { label: 'GitHub', href: site.links.github },
+].filter((c) => c.href);
+---
+<section id="contact" class="container section" aria-labelledby="contact-h">
+  <h2 id="contact-h">Have a problem or an idea to try? Let's talk.</h2>
+  <p class="muted">Open to full-time roles, freelance projects, and experiments.</p>
+  <div class="wrap">
+    {hasForm ? (
+      <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" data-email={site.email}>
+        <input type="hidden" name="access_key" value={site.web3formsKey} />
+        <input type="hidden" name="subject" value="[Portfolio] New message" />
+        <input type="hidden" name="from_name" value="Portfolio contact form" />
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" />
+        <label>Name<input name="name" required maxlength="100" autocomplete="name" /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Reason
+          <select name="reason" required>{reasons.map((r) => <option value={r}>{r}</option>)}</select>
+        </label>
+        <label>Message<textarea name="message" required rows="5" maxlength="5000"></textarea></label>
+        <button class="btn" type="submit">Send</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>
+    ) : (
+      <p class="muted">The contact form is coming soon — please use the links here.</p>
+    )}
+    {contacts.length > 0 && (
+      <ul class="contacts">{contacts.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; }
+  @media (max-width: 640px) { .wrap { grid-template-columns: 1fr; } }
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; font-size: 0.9rem; font-weight: 600; }
+  input, select, textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+  button { justify-self: start; }
+  .status { margin: 0; min-height: 1.5em; }
+  .status.ok { color: var(--accent); }
+  .status.err { color: #dc2626; }
+  :global([data-theme='dark']) .status.err { color: #f87171; }
+  .contacts { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  if (form) {
+    const button = form.querySelector('button') as HTMLButtonElement;
+    const status = form.querySelector('.status') as HTMLElement;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); // native POST stays the no-JS fallback
+      const data = new FormData(form);
+      data.set('subject', `[Portfolio · ${data.get('reason')}] New message from ${data.get('name')}`);
+
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      status.className = 'status';
+      status.textContent = '';
+
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error(json.message ?? `HTTP ${res.status}`);
+        form.reset(); // only clear on success — a failed send keeps what they typed
+        status.classList.add('ok');
+        status.textContent = "Thanks! Your message reached me. I'll get back to you soon.";
+      } catch {
+        status.classList.add('err');
+        const email = form.dataset.email;
+        status.textContent = email ? `Couldn't send — please email me at ${email}.` : "Couldn't send — please try again in a moment.";
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send';
+      }
+    });
+  }
+</script>

@@ -1,0 +1,84 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { getSortedProjects, projectLinks, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const list = await getSortedProjects();
+  return list.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, prev: list[i - 1] ?? null, next: list[i + 1] ?? null },
+  }));
+}
+
+interface Props { project: Project; prev: Project | null; next: Project | null }
+const { project, prev, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const links = projectLinks(project);
+const hasVideo = Boolean(d.youtube || d.links.drive);
+---
+<Base title={`${d.title} — ${d.tagline}`} description={d.tagline} image={d.cover}>
+  <article class="container page">
+    <a class="back" href="/#projects">← All projects</a>
+    <header>
+      <StatusBadge status={d.status} />
+      <h1>{d.title}</h1>
+      <p class="lead muted">{d.tagline}</p>
+      {d.note && <p class="muted"><em>{d.note}</em></p>}
+      {links.length > 0 && (
+        <div class="actions">
+          {links.map((l) => <a class={l.primary ? 'btn' : 'btn-secondary'} href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        </div>
+      )}
+    </header>
+
+    <div class="prose"><Content /></div>
+
+    {d.screenshots.length > 0 && (
+      <section aria-labelledby="ss-h">
+        <h2 id="ss-h">Screenshots</h2>
+        <div class="shots">
+          {d.screenshots.map((s, i) => <Image src={s} alt={`${d.title} screenshot ${i + 1}`} width={480} />)}
+        </div>
+      </section>
+    )}
+
+    {hasVideo && (
+      <section aria-labelledby="vid-h">
+        <h2 id="vid-h">Demo</h2>
+        <VideoEmbed youtube={d.youtube} drive={d.links.drive} title={d.title} />
+      </section>
+    )}
+
+    {d.tech.length > 0 && (
+      <section aria-labelledby="tech-h">
+        <h2 id="tech-h">Tech</h2>
+        {d.tech.map((t) => <span class="chip">{t}</span>)}
+      </section>
+    )}
+
+    <nav class="pager" aria-label="More projects">
+      {prev ? <a href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <span />}
+      {next ? <a href={`/projects/${next.id}/`}>{next.data.title} →</a> : <span />}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .page { padding-top: 32px; padding-bottom: 56px; max-width: 760px; }
+  .back { display: inline-block; margin-bottom: 20px; text-decoration: none; }
+  header { margin-bottom: 32px; }
+  .lead { font-size: 1.1rem; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  section { margin-top: 40px; }
+  .prose :global(h2) { margin-top: 32px; }
+  .prose :global(li) { margin-bottom: 4px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .shots :global(img) { border: 1px solid var(--border); border-radius: 8px; }
+  .pager { display: flex; justify-content: space-between; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .pager a { text-decoration: none; font-weight: 600; }
+</style>

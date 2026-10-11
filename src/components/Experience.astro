@@ -1,0 +1,19 @@
+---
+import { site } from '../config/site';
+const e = site.experience;
+---
+<section id="experience" class="container section" aria-labelledby="exp-h">
+  <h2 id="exp-h">Experience</h2>
+  <div class="row">
+    <h3>{e.role} · {e.company}</h3>
+    {e.start && <span class="muted">{e.start} – present</span>}
+  </div>
+  <ul class="muted">{e.bullets.map((b) => <li>{b}</li>)}</ul>
+  {site.cvUrl && <a class="btn-secondary" href={site.cvUrl} download>⬇ Download CV</a>}
+</section>
+
+<style>
+  .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  h3 { font-size: 1.05rem; margin: 0; }
+  ul { padding-left: 20px; }
+</style>

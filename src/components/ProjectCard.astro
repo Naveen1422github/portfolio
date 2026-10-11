@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import StatusBadge from './StatusBadge.astro';
+import type { Project } from '../lib/projects';
+interface Props { project: Project; large?: boolean }
+const { project, large = false } = Astro.props;
+const d = project.data;
+---
+<article class:list={['card', { 'card--large': large }]}>
+  {d.cover
+    ? <Image src={d.cover} alt={`${d.title} screenshot`} width={large ? 480 : 320} class="cover" />
+    : <div class="cover cover--empty" aria-hidden="true">{d.title}</div>}
+  <div class="body">
+    <div class="meta">{large && <span class="badge">★ Featured</span>}<StatusBadge status={d.status} /></div>
+    <h3><a href={`/projects/${project.id}/`}>{d.title}</a></h3>
+    <p class="muted">{d.tagline}</p>
+    {d.note && <p class="note muted">{d.note}</p>}
+    <span class="more" aria-hidden="true">Read more →</span>
+  </div>
+</article>
+
+<style>
+  .card { position: relative; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); transition: border-color .15s; }
+  .card:hover { border-color: var(--accent); }
+  .card--large { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  @media (max-width: 640px) { .card--large { grid-template-columns: 1fr; } }
+  .cover { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface); }
+  .cover--empty { display: grid; place-items: center; color: var(--muted); font-weight: 700; }
+  .body { padding: 16px; }
+  .meta { display: flex; gap: 6px; margin-bottom: 6px; }
+  h3 { font-size: 1.1rem; margin: 0 0 4px; }
+  h3 a { color: var(--text); text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; } /* whole card clickable, one link for screen readers */
+  .note { font-size: 0.85rem; font-style: italic; }
+  .more { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+</style>

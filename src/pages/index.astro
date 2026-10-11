@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import FeaturedProject from '../components/FeaturedProject.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Experience from '../components/Experience.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getSortedProjects, splitFeatured } from '../lib/projects';
+
+const { featured, rest } = splitFeatured(await getSortedProjects());
+---
+<Base>
+  <Hero />
+  <About />
+  <section id="projects" class="container section" aria-labelledby="projects-h">
+    <h2 id="projects-h">Projects</h2>
+    {featured && <div class="featured"><FeaturedProject project={featured} /></div>}
+    {rest.length > 0 && (
+      <div class="grid">{rest.map((p) => <ProjectCard project={p} />)}</div>
+    )}
+  </section>
+  <Experience />
+  <ContactForm />
+</Base>
+
+<style>
+  .featured { margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+</style>

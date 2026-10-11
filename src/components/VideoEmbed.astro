@@ -1,0 +1,36 @@
+---
+interface Props { youtube?: string; drive?: string; title: string }
+const { youtube, drive, title } = Astro.props;
+---
+{youtube ? (
+  <div class="video" data-yt={youtube}>
+    <a class="facade" href={`https://www.youtube.com/watch?v=${youtube}`} target="_blank" rel="noopener" aria-label={`Play demo video: ${title}`}>
+      <img src={`https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+      <span class="play" aria-hidden="true">▶</span>
+    </a>
+  </div>
+) : drive ? (
+  <a class="btn-secondary" href={drive} target="_blank" rel="noopener">Watch demo ↗</a>
+) : null}
+
+<style>
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
+  .facade, .facade img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; inset: 0; margin: auto; width: 68px; height: 48px; display: grid; place-items: center; background: rgba(0,0,0,.7); color: #fff; border-radius: 12px; font-size: 1.4rem; }
+  .video :global(iframe) { width: 100%; height: 100%; border: 0; }
+</style>
+
+<script>
+  // Without JS the facade is a normal link to YouTube; with JS it swaps in the player on click.
+  document.querySelectorAll<HTMLElement>('.video[data-yt]').forEach((box) => {
+    box.querySelector('a')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1`;
+      iframe.title = 'Project demo video';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      box.replaceChildren(iframe);
+    });
+  });
+</script>

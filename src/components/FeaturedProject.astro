@@ -1,0 +1,6 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '../lib/projects';
+interface Props { project: Project }
+---
+<ProjectCard project={Astro.props.project} large />
