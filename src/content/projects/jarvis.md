@@ -4,7 +4,7 @@ tagline: A local voice assistant for Windows that shows exactly what it heard, n
 status: in-progress
 order: 2
 note: Personal tool · private repo
-tech: [Python, Speech-to-text, Parakeet (sherpa-onnx), openWakeWord, Claude, Tkinter]
+tech: [Python, Speech-to-text, Parakeet (sherpa-onnx), AWS Bedrock (Claude), Groq, Ollama, LLM evaluation]
 ---
 
 ## The problem
@@ -18,8 +18,19 @@ Voice modes in ChatGPT and Gemini mishear me, and I can't see what they heard. T
 3. End with a spoken command: **"okay Jarvis"** to send, **"cancel Jarvis"** to throw it away, or **"paste Jarvis"** to paste what you have so far and keep going.
 4. The text is pasted into the window you were in when you started, and your clipboard is restored afterwards.
 
-- Speech-to-text runs **on the laptop's CPU**, using NVIDIA's Parakeet 0.6B model (int8). It's chosen from a shoot-out on my own voice for accuracy and memory use.
-- The model loads on first use and unloads after 10 idle minutes, so it stays light on RAM.
+## Engineering
+
+- **Offline speech-to-text on a CPU-only laptop**, within a 2.5–3 GB RAM budget: NVIDIA Parakeet 0.6B (int8) via sherpa-onnx, loaded on first use and unloaded after 10 idle minutes.
+- **Benchmarked 6 speech-to-text models on my own voice.** Parakeet transcribed 36 s of audio in 5.7 s using 794 MB; the others took 11–27 s.
+- A multi-threaded pipeline with wake word, hotword biasing, speaker ID, echo cancellation (WebRTC AEC3) and text-to-speech.
 - Spoken commands are matched against the transcript. The word lists include real mishearings like "Janice" and "Davis", so it still works when the model gets my wake word wrong.
-- A talk mode sends what I say to an AI (Claude) and shows the reply. Every AI call is logged so I can build an evaluation set from real use.
-- Around 900 automated tests.
+- **LLM layer:** Claude Haiku 4.5 on AWS Bedrock, with Groq and Ollama as fallbacks. A tool-calling agent asks for consent before writing notes. Every AI call is logged to build an evaluation set from real use.
+- 910 unit tests.
+
+## Model evaluation: local Qwen3.5-0.8B vs Groq gpt-oss-120b
+
+Blind-scored test cases built from real transcripts (8 explanation, 6 tool):
+
+- On explanations, Groq scored 41/64 and Qwen 20/64.
+- Qwen's thinking mode scored 0/64: all 2,048 tokens went to reasoning, leaving no answer.
+- Groq's 3/12 tool score traced back to a conflicting prompt. A proper agent prompt reached 11/12 at 0.68 s median latency.

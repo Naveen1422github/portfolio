@@ -5,7 +5,7 @@ status: live
 order: 4
 links:
   store: https://chromewebstore.google.com/detail/machlpnkpclaflijpbiphocllahlkkbk
-tech: [Chrome Extension, JavaScript]
+tech: [Chrome Extension, React 19, Express, Shadow DOM, SM-2 spaced repetition]
 ---
 
 ## The problem
