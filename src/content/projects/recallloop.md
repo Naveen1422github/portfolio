@@ -2,7 +2,7 @@
 title: RecallLoop
 tagline: Select any text on a page and get it explained right where you're reading. No tabs, no copy-paste.
 status: live
-order: 2
+order: 4
 links:
   store: https://chromewebstore.google.com/detail/machlpnkpclaflijpbiphocllahlkkbk
 tech: [Chrome Extension, JavaScript]

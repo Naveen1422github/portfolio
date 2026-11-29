@@ -2,7 +2,7 @@
 title: RepKit
 tagline: Plan your workout week, then run it set by set with a big timer. Works offline, data stays on your phone.
 status: live
-order: 5
+order: 7
 links:
   live: https://repskit.netlify.app
   github: https://github.com/Naveen1422github/repkit

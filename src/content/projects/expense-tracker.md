@@ -2,7 +2,7 @@
 title: Kharchly
 tagline: One-tap expense and lend/borrow tracker with budgets and Google Drive backup.
 status: live
-order: 4
+order: 5
 links:
   live: https://kharchly.netlify.app
 tech: [PWA, JavaScript, IndexedDB, Node test runner]

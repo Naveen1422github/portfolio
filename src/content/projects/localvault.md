@@ -2,7 +2,7 @@
 title: LocalVault
 tagline: A local, encrypted secrets vault where AI coding agents can use secrets without being able to view them.
 status: live
-order: 6
+order: 3
 note: In daily use · not public yet
 tech: [TypeScript, Node.js, MCP, OS keychain, Vitest]
 ---

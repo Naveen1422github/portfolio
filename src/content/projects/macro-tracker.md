@@ -2,7 +2,7 @@
 title: Macro Tracker
 tagline: Offline protein tracker. Save a food once, log a whole meal in one tap.
 status: live
-order: 3
+order: 6
 links:
   live: https://trackmacro.netlify.app
 tech: [PWA, JavaScript, Service Worker, Offline-first]
